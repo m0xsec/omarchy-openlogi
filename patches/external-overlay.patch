@@ -1,8 +1,8 @@
-diff --git a/Cargo.lock b/Cargo.lock
-index 3a5837f3d188dd2a88629a8dc93d27aada191172..426d9a62c002226936280a27375183fe79067ecb 100644
---- a/Cargo.lock
-+++ b/Cargo.lock
-@@ -5906,6 +5906,8 @@ dependencies = [
+diff --git c/Cargo.lock i/Cargo.lock
+index c7d42ace69e7cb55de98b6b14fe0195ac35e2b55..607c7c5ec73c9a894c8970a0f00df1383d639168 100644
+--- c/Cargo.lock
++++ i/Cargo.lock
+@@ -6189,6 +6189,8 @@ dependencies = [
   "openlogi-ui",
   "raw-window-handle",
   "rust-i18n",
@@ -11,10 +11,10 @@ index 3a5837f3d188dd2a88629a8dc93d27aada191172..426d9a62c002226936280a27375183fe
   "succession",
   "tarpc",
   "tokio",
-diff --git a/crates/openlogi-agent/src/overlay.rs b/crates/openlogi-agent/src/overlay.rs
-index 5804a00456ba656dcf01713b64a2a827e6766e6d..84c7e5dc2ba5703863e72e00bed3716a3bf938ee 100644
---- a/crates/openlogi-agent/src/overlay.rs
-+++ b/crates/openlogi-agent/src/overlay.rs
+diff --git c/crates/openlogi-agent/src/overlay.rs i/crates/openlogi-agent/src/overlay.rs
+index 0203c9fd307b2bcd1a9e3aff0f257983aa6d76f6..513d14de146e6da18a9c70cefe754f3ab56d0309 100644
+--- c/crates/openlogi-agent/src/overlay.rs
++++ i/crates/openlogi-agent/src/overlay.rs
 @@ -23,6 +23,17 @@ use tracing::{info, warn};
  
  /// Start the overlay supervisor on a dedicated thread.
@@ -33,10 +33,10 @@ index 5804a00456ba656dcf01713b64a2a827e6766e6d..84c7e5dc2ba5703863e72e00bed3716a
      let Some(binary) = overlay_binary_path() else {
          warn!("Actions Ring overlay binary not found — overlay disabled");
          return;
-diff --git a/crates/openlogi-core/src/env.rs b/crates/openlogi-core/src/env.rs
+diff --git c/crates/openlogi-core/src/env.rs i/crates/openlogi-core/src/env.rs
 index 6b0480398a1e3fe142c78885c5f44b653a60fc98..b1599663b18c77ce75c1ea90a6abe007f951c0aa 100644
---- a/crates/openlogi-core/src/env.rs
-+++ b/crates/openlogi-core/src/env.rs
+--- c/crates/openlogi-core/src/env.rs
++++ i/crates/openlogi-core/src/env.rs
 @@ -25,3 +25,6 @@ pub const ASSETS: &str = "OPENLOGI_ASSETS";
  /// Pins the GUI's device renders to one depot regardless of what is attached
  /// — a development convenience read in two places.
@@ -44,10 +44,10 @@ index 6b0480398a1e3fe142c78885c5f44b653a60fc98..b1599663b18c77ce75c1ea90a6abe007
 +
 +/// Selects the Actions Ring renderer: `native` (default) or `external`.
 +pub const OVERLAY_BACKEND: &str = "OPENLOGI_OVERLAY_BACKEND";
-diff --git a/crates/openlogi-overlay/Cargo.toml b/crates/openlogi-overlay/Cargo.toml
-index d9fb13a8f8c6c780d5d63686f48e6dc658df6ca9..0f5a7d42ab118af6d901445a10c76f59b572f787 100644
---- a/crates/openlogi-overlay/Cargo.toml
-+++ b/crates/openlogi-overlay/Cargo.toml
+diff --git c/crates/openlogi-overlay/Cargo.toml i/crates/openlogi-overlay/Cargo.toml
+index 8748967101c053ca963b4dce61358009dcf1fd5b..596ee37735fb73bb58f517e70271ee66c966a177 100644
+--- c/crates/openlogi-overlay/Cargo.toml
++++ i/crates/openlogi-overlay/Cargo.toml
 @@ -23,9 +23,11 @@ anyhow = { workspace = true }
  gpui = { workspace = true }
  gpui_platform = { workspace = true }
@@ -60,11 +60,11 @@ index d9fb13a8f8c6c780d5d63686f48e6dc658df6ca9..0f5a7d42ab118af6d901445a10c76f59
 +tokio = { workspace = true, features = ["io-util", "net", "signal"] }
  tracing = { workspace = true }
  
- [build-dependencies]
-diff --git a/crates/openlogi-overlay/src/ipc.rs b/crates/openlogi-overlay/src/ipc.rs
-index c0872f8c887cf130c8e82db8728f119ee1c4f07e..b40ba6f76d58002015e5600e547f2cf34d93b982 100644
---- a/crates/openlogi-overlay/src/ipc.rs
-+++ b/crates/openlogi-overlay/src/ipc.rs
+ [dev-dependencies]
+diff --git c/crates/openlogi-overlay/src/ipc.rs i/crates/openlogi-overlay/src/ipc.rs
+index f246f4c9efcf0d5014a268194f030f2863ad58ee..843e870250ca96f32221164635b3532bbf5b12f0 100644
+--- c/crates/openlogi-overlay/src/ipc.rs
++++ i/crates/openlogi-overlay/src/ipc.rs
 @@ -11,6 +11,7 @@
  use std::{
      future::Future,
@@ -73,8 +73,8 @@ index c0872f8c887cf130c8e82db8728f119ee1c4f07e..b40ba6f76d58002015e5600e547f2cf3
      time::{Duration, Instant},
  };
  
-@@ -20,7 +21,7 @@ use openlogi_ipc::client::{self, ConnectError, Observer};
- use openlogi_ipc::{ActionRingInvocation, AgentClient, ClientKind, RingObservation};
+@@ -23,7 +24,7 @@ use openlogi_ipc::{
+ };
  use succession::Standing;
  use tarpc::context;
 -use tokio::sync::mpsc;
@@ -82,7 +82,7 @@ index c0872f8c887cf130c8e82db8728f119ee1c4f07e..b40ba6f76d58002015e5600e547f2cf3
  use tracing::{debug, info, warn};
  
  use crate::session::allegiance;
-@@ -78,23 +79,50 @@ pub(crate) fn spawn() -> Handle {
+@@ -181,23 +182,50 @@ const fn no_lock_key() -> LockKeyObservation {
      }
  }
  
@@ -141,17 +141,7 @@ index c0872f8c887cf130c8e82db8728f119ee1c4f07e..b40ba6f76d58002015e5600e547f2cf3
  }
  
  /// Exit, releasing the overlay role.
-@@ -199,6 +227,9 @@ async fn observe_invocations(tx: mpsc::UnboundedSender<Option<ActionRingInvocati
-             }
-             Err(error) => {
-                 debug!(?error, "Actions Ring state channel disconnected");
-+                if tx.send(None).is_err() {
-+                    return;
-+                }
-                 link.disconnected();
-             }
-         }
-@@ -256,6 +287,31 @@ async fn send_commands(rx: &mut mpsc::UnboundedReceiver<OverlayCommand>) {
+@@ -384,6 +412,31 @@ async fn send_commands(rx: &mut mpsc::UnboundedReceiver<OverlayCommand>) {
      .await;
  }
  
@@ -183,22 +173,22 @@ index c0872f8c887cf130c8e82db8728f119ee1c4f07e..b40ba6f76d58002015e5600e547f2cf3
  async fn send_commands_with<C>(
      rx: &mut mpsc::UnboundedReceiver<OverlayCommand>,
      mut connect_client: impl FnMut() -> CommandFuture<'static, Option<C>>,
-diff --git a/crates/openlogi-overlay/src/main.rs b/crates/openlogi-overlay/src/main.rs
-index e27326eb62836f9513611c38f4baa70274854f31..f365d97bf136ab7db9308a4b0883cf5c371bef68 100644
---- a/crates/openlogi-overlay/src/main.rs
-+++ b/crates/openlogi-overlay/src/main.rs
-@@ -18,6 +18,8 @@ mod ipc;
+diff --git c/crates/openlogi-overlay/src/main.rs i/crates/openlogi-overlay/src/main.rs
+index 4dc0bdd0beb6cad79d305d5012fee48a903a3c43..1845ac296e0bb3d4d0e5039d272a26215244d4f7 100644
+--- c/crates/openlogi-overlay/src/main.rs
++++ i/crates/openlogi-overlay/src/main.rs
+@@ -23,6 +23,8 @@ mod notice;
  mod platform;
  mod ring;
  mod session;
 +#[cfg(target_os = "linux")]
 +mod stdio;
  
- use std::sync::Arc;
- 
-@@ -33,6 +35,9 @@ use crate::ring::RingView;
- use crate::session::{ClickAwaySession, claim_the_role, spawn_click_away_dismissal};
- 
+ use std::cell::RefCell;
+ use std::rc::Rc;
+@@ -49,6 +51,9 @@ use crate::session::{
+     reason = "the overlay bootstraps its independent IPC observation tasks"
+ )]
  fn main() -> Result<()> {
 +    if let Some(outcome) = run_without_gpui() {
 +        return outcome;
@@ -206,7 +196,7 @@ index e27326eb62836f9513611c38f4baa70274854f31..f365d97bf136ab7db9308a4b0883cf5c
      openlogi_core::logging::init_stderr();
  
      openlogi_core::locale::activate(None);
-@@ -116,5 +121,43 @@ fn main() -> Result<()> {
+@@ -227,5 +232,43 @@ fn main() -> Result<()> {
      Ok(())
  }
  
@@ -250,13 +240,13 @@ index e27326eb62836f9513611c38f4baa70274854f31..f365d97bf136ab7db9308a4b0883cf5c
 +
  #[cfg(test)]
  mod tests;
-diff --git a/crates/openlogi-overlay/src/ring.rs b/crates/openlogi-overlay/src/ring.rs
-index 5e4efd62418c5aedfb10253962eb8c8c36a0efa1..a30b6191bd725dfb38406041a4f8ed85efdf95c5 100644
---- a/crates/openlogi-overlay/src/ring.rs
-+++ b/crates/openlogi-overlay/src/ring.rs
-@@ -25,6 +25,16 @@ pub(crate) const WINDOW_SIZE: f32 = 360.0;
- pub(crate) const SLOT_SIZE: f32 = 54.0;
- pub(crate) const RADIUS: f32 = 122.0;
+diff --git c/crates/openlogi-overlay/src/ring.rs i/crates/openlogi-overlay/src/ring.rs
+index 2942a36ab948cee42746be77c3f998d9b6de8572..c274b9139bfcd482bddbb6e1034a39f216ce0d94 100644
+--- c/crates/openlogi-overlay/src/ring.rs
++++ i/crates/openlogi-overlay/src/ring.rs
+@@ -169,6 +169,16 @@ impl RingColors {
+     }
+ }
  
 +pub(crate) fn presentation_label(presentation: &openlogi_ipc::ActionRingPresentation) -> String {
 +    if presentation.literal {
@@ -268,11 +258,11 @@ index 5e4efd62418c5aedfb10253962eb8c8c36a0efa1..a30b6191bd725dfb38406041a4f8ed85
 +    }
 +}
 +
- /// The ring's own neutral scale. It floats over whatever is on the desktop, so
- /// unlike the settings app it cannot take its surfaces from the OS appearance —
- /// it commits to a dark panel and rides its own contrast. Only the accent is
-@@ -152,17 +162,7 @@ impl Render for RingView {
-         let center_commands = self.commands.clone();
+ const fn neutral(lightness: f32, alpha: f32) -> Hsla {
+     Hsla {
+         h: 0.0,
+@@ -555,17 +565,7 @@ impl RingView {
+         let footprint = geometry.footprint();
          let hovered_label = self.hovered.and_then(|slot| {
              let presentation = self.invocation.slots.get(&slot)?;
 -            // User-authored labels render verbatim: passing them through the
@@ -285,17 +275,17 @@ index 5e4efd62418c5aedfb10253962eb8c8c36a0efa1..a30b6191bd725dfb38406041a4f8ed85
 -            } else {
 -                presentation.label.clone()
 -            };
--            Some(SharedString::from(label))
-+            Some(SharedString::from(presentation_label(presentation)))
+-            Some((slot, SharedString::from(label)))
++            Some((slot, SharedString::from(presentation_label(presentation))))
          });
          let slots = ActionRingSlot::ALL
              .into_iter()
-diff --git a/crates/openlogi-overlay/src/stdio.rs b/crates/openlogi-overlay/src/stdio.rs
+diff --git c/crates/openlogi-overlay/src/stdio.rs i/crates/openlogi-overlay/src/stdio.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..ffe9ae8de1bcf43541c1921efda412a436a6227f
+index 0000000000000000000000000000000000000000..9e2cd6fa51a34b7e4644e678a3b9eb48a2309905
 --- /dev/null
-+++ b/crates/openlogi-overlay/src/stdio.rs
-@@ -0,0 +1,631 @@
++++ i/crates/openlogi-overlay/src/stdio.rs
+@@ -0,0 +1,642 @@
 +//! The Actions Ring for an external renderer, over a private JSON Lines pipe.
 +//!
 +//! A parent process — the Omarchy shell — draws the ring on its own
@@ -327,7 +317,15 @@ index 0000000000000000000000000000000000000000..ffe9ae8de1bcf43541c1921efda412a4
 +use tracing::{info, warn};
 +
 +use crate::ipc::{self, LinkFailure, OverlayCommand};
-+use crate::ring::{RADIUS, SLOT_SIZE, WINDOW_SIZE, presentation_label};
++use crate::ring::presentation_label;
++
++/// The fixed layout the external renderer draws: its canvas, the distance
++/// from the centre to each slot's centre, and a slot's side, in points. The
++/// renderer owns its own geometry, so the native ring's per-size
++/// `ring::Geometry` does not apply; slot positions are reported in this frame.
++pub(crate) const WINDOW_SIZE: f32 = 360.0;
++pub(crate) const RADIUS: f32 = 122.0;
++pub(crate) const SLOT_SIZE: f32 = 54.0;
 +
 +/// Version of the line protocol, announced in the first line.
 +const PROTOCOL: u32 = 1;
@@ -521,7 +519,10 @@ index 0000000000000000000000000000000000000000..ffe9ae8de1bcf43541c1921efda412a4
 +            bail!("slot {slot:?} is empty in session {session_id}");
 +        }
 +        let command = match input {
-+            Input::Hover { slot, .. } => OverlayCommand::Hover { session_id, slot },
++            Input::Hover { slot, .. } => OverlayCommand::Hover {
++                session_id,
++                slot: Some(slot),
++            },
 +            Input::Activate { slot, .. } => OverlayCommand::Activate { session_id, slot },
 +            Input::Cancel { .. } => OverlayCommand::Cancel { session_id },
 +        };
@@ -927,13 +928,13 @@ index 0000000000000000000000000000000000000000..ffe9ae8de1bcf43541c1921efda412a4
 +    let runtime = openlogi_core::worker::runtime()?;
 +    runtime.block_on(serve())
 +}
-diff --git a/crates/openlogi-overlay/src/tests.rs b/crates/openlogi-overlay/src/tests.rs
-index 21f6b71afa01e99e27c95954af9880d6207b8aaf..73cc98e8ffbf0dc590d10ba0674511b2e6dd4eaa 100644
---- a/crates/openlogi-overlay/src/tests.rs
-+++ b/crates/openlogi-overlay/src/tests.rs
-@@ -8,3 +8,170 @@ fn the_shared_catalog_is_wired_up() {
-     const KEY: &str = "actions.left_click";
-     assert_ne!(rust_i18n::t!(KEY), KEY);
+diff --git c/crates/openlogi-overlay/src/tests.rs i/crates/openlogi-overlay/src/tests.rs
+index a746ad45b38f1de05093adc734ee64e9540a815f..8c63ae0ae4b1762da36b57aaa99e0c80570a100c 100644
+--- c/crates/openlogi-overlay/src/tests.rs
++++ i/crates/openlogi-overlay/src/tests.rs
+@@ -59,3 +59,170 @@ fn every_device_kind_has_a_name_to_fall_back_to() {
+         );
+     }
  }
 +
 +#[cfg(target_os = "linux")]
@@ -942,12 +943,11 @@ index 21f6b71afa01e99e27c95954af9880d6207b8aaf..73cc98e8ffbf0dc590d10ba0674511b2
 +    use std::time::Instant;
 +
 +    use openlogi_core::action_ring::DISPLAY_LIFETIME;
-+    use openlogi_core::binding::{ActionRingIcon, ActionRingSlot};
++    use openlogi_core::binding::{ActionRingIcon, ActionRingSize, ActionRingSlot};
 +    use openlogi_ipc::{ActionRingInvocation, ActionRingPresentation};
 +
 +    use crate::ipc::OverlayCommand;
-+    use crate::ring::{RADIUS, SLOT_SIZE, WINDOW_SIZE};
-+    use crate::stdio::{Session, ring_message};
++    use crate::stdio::{RADIUS, SLOT_SIZE, Session, WINDOW_SIZE, ring_message};
 +
 +    /// Above 2^53, where a JavaScript number would round it to a neighbour.
 +    const BIG: u64 = 9_007_199_254_740_993;
@@ -969,6 +969,7 @@ index 21f6b71afa01e99e27c95954af9880d6207b8aaf..73cc98e8ffbf0dc590d10ba0674511b2
 +                })
 +                .collect::<BTreeMap<_, _>>(),
 +            language: None,
++            size: ActionRingSize::Medium,
 +        }
 +    }
 +
@@ -1010,7 +1011,7 @@ index 21f6b71afa01e99e27c95954af9880d6207b8aaf..73cc98e8ffbf0dc590d10ba0674511b2
 +            hover,
 +            OverlayCommand::Hover {
 +                session_id: 18,
-+                slot: ActionRingSlot::Top
++                slot: Some(ActionRingSlot::Top)
 +            }
 +        );
 +    }

@@ -24,7 +24,7 @@ From this repository, update whenever you choose:
 
 ```sh
 bash scripts/update.sh             # Latest stable upstream release
-bash scripts/update.sh v0.8.11     # Specific stable release
+bash scripts/update.sh v0.9.0      # Specific stable release
 omarchy-shell alanfrigo.openlogi status
 ```
 
