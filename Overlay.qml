@@ -445,8 +445,8 @@ Item {
           focus: root.opened
           activeFocusOnTab: true
           Accessible.role: Accessible.Button
-          Accessible.name: "Cancelar OpenLogi"
-          Accessible.description: "Fechar anel de ações sem executar ação"
+          Accessible.name: "Cancel OpenLogi"
+          Accessible.description: "Close the Action Ring without running an action"
           Accessible.onPressAction: root.cancel()
           onActiveFocusChanged: if (activeFocus) root.focusIndex = 0
           Keys.onPressed: function(event) { root.handleKey(event) }
@@ -475,7 +475,7 @@ Item {
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: entry.label
-            Accessible.description: "Ativar ação OpenLogi"
+            Accessible.description: "Run OpenLogi action"
             Accessible.onPressAction: root.activate(slotControl.entry.slot)
             onActiveFocusChanged: {
               if (activeFocus) {

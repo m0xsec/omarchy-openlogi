@@ -56,12 +56,12 @@ Item {
     try {
       message = Model.parseMessage(line)
     } catch (error) {
-      stopForProtocol("Protocolo OpenLogi inválido: " + String(error))
+      stopForProtocol("Invalid OpenLogi protocol: " + String(error))
       return
     }
     if (!protocolReady) {
       if (message.type !== "hello") {
-        stopForProtocol("Ponte OpenLogi não enviou hello")
+        stopForProtocol("OpenLogi bridge did not send hello")
         return
       }
       retry.stop()
@@ -70,7 +70,7 @@ Item {
       return
     }
     if (message.type === "hello") {
-      stopForProtocol("Ponte OpenLogi enviou hello duplicado")
+      stopForProtocol("OpenLogi bridge sent a duplicate hello")
     } else if (message.type === "status") {
       var status = JSON.stringify(message)
       if (status === previousStatus) return
@@ -90,7 +90,7 @@ Item {
         pendingSlot = ""
         invocation = message.invocation
         if (shell && !shell.summon("alanfrigo.openlogi", "{}"))
-          failPresentation(invocation.sessionId, "Não foi possível abrir o Action Ring")
+          failPresentation(invocation.sessionId, "Could not open the Action Ring")
       }
     } else if (message.type === "error") {
       lastError = message.message
@@ -182,7 +182,7 @@ Item {
     }
     agentState = "unavailable"
     if (!started) {
-      lastError = "Ponte OpenLogi não pôde iniciar; confira o build privado"
+      lastError = "OpenLogi bridge could not start; check the private build"
       stopping = true
       retry.stop()
       return
@@ -229,9 +229,9 @@ Item {
         if (root.protocolReady) return
         root.helloTicks++
         if (root.helloTicks >= 3) {
-          if (root.started) root.stopForProtocol("Ponte OpenLogi não enviou hello a tempo")
+          if (root.started) root.stopForProtocol("OpenLogi bridge did not send hello in time")
           else {
-            root.lastError = "Ponte OpenLogi não pôde iniciar; confira o build privado"
+            root.lastError = "OpenLogi bridge could not start; check the private build"
             root.agentState = "unavailable"
             root.stopping = true
             bridge.running = false
