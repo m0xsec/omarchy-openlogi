@@ -24,6 +24,8 @@ Item {
   property string previousStatus: ""
   property bool stopping: false
   property int helloTicks: 0
+  // Set while refresh() waits for the old bridge to exit before starting a new one.
+  property bool restarting: false
 
   function hideRing() {
     if (shell) shell.hide("alanfrigo.openlogi")
@@ -169,7 +171,42 @@ Item {
     desktop.startDetached()
   }
 
+  function startBridge() {
+    started = false
+    helloTicks = 0
+    bridge.running = true
+    retry.restart()
+  }
+
+  // The bridge has no status request, so a refresh reconnects it: a new bridge
+  // sends hello and the agent's current status. This also retries after a
+  // fatal error. Refused while an Action Ring is open or activating.
+  function refresh() {
+    if (!active || restarting || invocation !== null || pendingId) return false
+    retry.stop()
+    incompatible = false
+    stopping = false
+    lastError = ""
+    previousStatus = ""
+    protocolReady = false
+    agentState = "connecting"
+    inventoryState = "unknown"
+    deviceNames = []
+    if (bridge.running) {
+      restarting = true
+      bridge.running = false
+    } else {
+      startBridge()
+    }
+    return true
+  }
+
   function bridgeStopped() {
+    if (restarting) {
+      restarting = false
+      if (active) startBridge()
+      return
+    }
     if (!active || stopping) return
     protocolReady = false
     previousStatus = ""
@@ -264,6 +301,9 @@ Item {
         lastError: root.lastError,
         sessionId: root.invocation ? root.invocation.sessionId : (root.pendingId || null)
       })
+    }
+    function refresh(): bool {
+      return root.refresh()
     }
   }
 }

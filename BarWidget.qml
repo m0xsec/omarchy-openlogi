@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 BarWidget {
@@ -16,7 +17,11 @@ BarWidget {
   property var deviceNames: openLogi && openLogi.deviceNames ? openLogi.deviceNames : []
   property string lastError: openLogi ? openLogi.lastError : ""
 
-  readonly property int maxLabelLength: 18
+  property bool popupOpen: false
+  function close() { popupOpen = false }
+
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   // One of: missing, error, connecting, scanning, empty, ready.
   readonly property string status: {
@@ -32,9 +37,8 @@ BarWidget {
     return /keys|keyboard|craft|mechanical|\bk\d{3}\b/i.test(String(name))
   }
 
-  function shorten(name) {
-    var value = String(name).trim()
-    return value.length > maxLabelLength ? value.slice(0, maxLabelLength - 1).trim() + "…" : value
+  function deviceIcon(name) {
+    return isKeyboard(name) ? "\u{F030C}" : "\u{F037D}" // md-keyboard / md-mouse
   }
 
   // Pointing devices first: the Action Ring lives on the mouse.
@@ -47,36 +51,37 @@ BarWidget {
     case "error": return "\u{F05D6}"        // md-alert_circle_outline
     case "connecting":
     case "scanning": return "\u{F04E6}"     // md-sync
-    case "ready": return isKeyboard(orderedNames[0]) ? "\u{F030C}" : "\u{F037D}" // md-keyboard / md-mouse
+    case "ready": return deviceIcon(orderedNames[0])
     default: return "\u{F037E}"             // md-mouse_off
     }
   }
 
-  readonly property string label: {
-    if (status !== "ready") return ""
-    var first = shorten(orderedNames[0])
-    return deviceNames.length > 1 ? first + " +" + (deviceNames.length - 1) : first
-  }
-
   readonly property string statusText: {
     switch (status) {
-    case "missing": return "OpenLogi integration is unavailable on this bar"
-    case "connecting": return "Connecting to OpenLogi…"
-    case "scanning": return "OpenLogi: searching for devices…"
-    case "empty": return "OpenLogi: no devices connected"
+    case "missing": return "Integration unavailable on this bar"
+    case "connecting": return "Connecting…"
+    case "scanning": return "Searching for devices…"
+    case "empty": return "No devices connected"
     case "ready":
       var count = deviceNames.length
-      return "OpenLogi: " + count + (count === 1 ? " device" : " devices") + " connected\n"
-        + orderedNames.map(function(name) { return "• " + name }).join("\n")
+      return count === 1 ? "1 device connected" : count + " devices connected"
     }
-    if (agentState === "incompatible") return "OpenLogi is incompatible with this plugin"
-    if (agentState === "unavailable") return "OpenLogi agent is unavailable"
-    return "OpenLogi: couldn't list devices"
+    if (agentState === "incompatible") return "Incompatible with this plugin"
+    if (agentState === "unavailable") return "Agent unavailable"
+    return "Couldn't list devices"
   }
-  readonly property string detailText: statusText + (lastError ? "\n" + lastError : "")
+
+  readonly property string tooltip: status === "ready" && deviceNames.length === 1
+    ? "OpenLogi: " + orderedNames[0]
+    : "OpenLogi: " + statusText
 
   function openDesktop() {
+    popupOpen = false
     if (openLogi) openLogi.openDesktop()
+  }
+
+  function refresh() {
+    if (openLogi) openLogi.refresh()
   }
 
   implicitWidth: button.implicitWidth
@@ -87,19 +92,126 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     text: root.icon
-    labelText: vertical ? "" : root.label
-    tooltipText: root.detailText
+    tooltipText: root.popupOpen ? "" : root.tooltip
     active: root.status === "error"
     dimmed: root.status === "missing" || root.status === "connecting" || root.status === "scanning" || root.status === "empty"
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: "Open OpenLogi"
-    Accessible.description: root.detailText
-    onPressed: function(mouseButton) { if (mouseButton === Qt.LeftButton) root.openDesktop() }
+    Accessible.name: "OpenLogi"
+    Accessible.description: root.tooltip + ". Click to open OpenLogi, right-click for device status, middle-click to refresh."
+    onPressed: function(mouseButton) {
+      if (mouseButton === Qt.LeftButton) root.openDesktop()
+      else if (mouseButton === Qt.RightButton) root.popupOpen = !root.popupOpen
+      else if (mouseButton === Qt.MiddleButton) root.refresh()
+    }
     Keys.onPressed: function(event) {
       if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
         root.openDesktop()
         event.accepted = true
+      } else if (event.key === Qt.Key_Menu) {
+        root.popupOpen = !root.popupOpen
+        event.accepted = true
+      }
+    }
+  }
+
+  PopupCard {
+    id: popup
+    anchorItem: root
+    bar: root.bar
+    owner: root
+    open: root.popupOpen
+    contentWidth: popup.fittedContentWidth(Style.space(260))
+    contentHeight: popup.fittedContentHeight(column.implicitHeight)
+
+    Column {
+      id: column
+      width: parent.width
+      spacing: Style.space(8)
+
+      Column {
+        width: parent.width
+        spacing: Style.space(2)
+
+        Text {
+          textFormat: Text.PlainText
+          text: "OpenLogi"
+          color: root.foreground
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.subtitle
+          font.bold: true
+        }
+
+        Text {
+          width: parent.width
+          textFormat: Text.PlainText
+          text: root.statusText
+          wrapMode: Text.Wrap
+          color: root.status === "error" && root.bar ? root.bar.urgent : Qt.darker(root.foreground, 1.3)
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.bodySmall
+        }
+      }
+
+      Column {
+        width: parent.width
+        spacing: Style.space(6)
+        visible: root.status === "ready"
+
+        Repeater {
+          model: root.status === "ready" ? root.orderedNames : []
+
+          Row {
+            id: deviceRow
+            required property var modelData
+            width: parent.width
+            spacing: Style.space(8)
+
+            Text {
+              id: deviceGlyph
+              textFormat: Text.PlainText
+              text: root.deviceIcon(deviceRow.modelData)
+              color: root.foreground
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.body
+              anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+              width: deviceRow.width - deviceGlyph.width - deviceRow.spacing
+              textFormat: Text.PlainText
+              text: String(deviceRow.modelData)
+              elide: Text.ElideRight
+              color: root.foreground
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.body
+              anchors.verticalCenter: parent.verticalCenter
+            }
+          }
+        }
+      }
+
+      Text {
+        width: parent.width
+        visible: root.lastError !== ""
+        textFormat: Text.PlainText
+        text: root.lastError
+        wrapMode: Text.Wrap
+        maximumLineCount: 4
+        elide: Text.ElideRight
+        color: root.bar ? root.bar.urgent : Commons.Color.urgent
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.caption
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        text: "Left-click to open · Middle-click to refresh"
+        wrapMode: Text.Wrap
+        color: Qt.darker(root.foreground, 1.6)
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.caption
       }
     }
   }
