@@ -106,4 +106,18 @@ if [[ $(<"$work/receipt/in-place") == 1 && -d $plugin ]]; then install_root=$plu
 OPENLOGI_UPDATE_LOCKED=1 bash "$install_root/scripts/install.sh"
 trap - ERR
 keep_backup=0
+# The running shell keeps the plugin QML it scanned at startup, even across
+# reloadPlugins, so restart it to load the new files. The update itself has
+# already succeeded; a failed restart only needs to be retried by hand.
+printf 'update-openlogi: restarting Omarchy shell to load the updated plugin\n'
+if ! omarchy restart shell; then
+    printf 'update-openlogi: shell restart failed; run "omarchy restart shell" to load the updated plugin\n' >&2
+elif [[ $was_enabled == true ]]; then
+    connected=0
+    for ((second=0; second<30; second++)); do
+        if omarchy-shell alanfrigo.openlogi status 2>/dev/null | jq -e '.protocolReady == true and .agentState == "connected"' >/dev/null; then connected=1; break; fi
+        sleep 1
+    done
+    (( connected )) || printf 'update-openlogi: bridge not connected after shell restart; check "omarchy-shell alanfrigo.openlogi status"\n' >&2
+fi
 printf 'OpenLogi updated to %s\n' "$(<"$bin/RELEASE")"

@@ -30,7 +30,7 @@ omarchy-shell alanfrigo.openlogi status
 
 The installed copy also includes `~/.config/omarchy/plugins/alanfrigo.openlogi/scripts/update.sh`. For an in-place marketplace installation, update the plugin source through Omarchy first, then run that script from the installed tree.
 
-Updating builds and tests in staging before switching the service, launcher, and plugin, preserving device configuration and the previous build if compilation or patch application fails. It migrates existing 0.8.10 receipts to the unversioned directory. Managed-file edits remain conflicts, never silently overwritten. A failed switch restores the previous installation; if recovery itself fails, its backup path is printed and retained.
+Updating builds and tests in staging before switching the service, launcher, and plugin, then restarts the Omarchy shell so the bar loads the new widget, preserving device configuration and the previous build if compilation or patch application fails. It migrates existing 0.8.10 receipts to the unversioned directory. Managed-file edits remain conflicts, never silently overwritten. A failed switch restores the previous installation; if recovery itself fails, its backup path is printed and retained.
 
 Package updates still work independently, but do not update these private binaries. OpenLogi's graphical updater installs stock upstream artifacts, not this external-overlay patch; local builds also lack its required embedded signing key. Use `update.sh` for the integrated build. New releases must remain compatible with the patch and bridge protocol; incompatibility fails explicitly rather than installing a broken Action Ring. Uninstall restores the packaged backend if you prefer stock OpenLogi updates.
 
